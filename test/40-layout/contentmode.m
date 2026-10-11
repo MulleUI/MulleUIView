@@ -9,7 +9,11 @@ int   main( void)
    UIView       *view;
    UIView       *subview;
    NSUInteger   contentMode;
+   CGRect       frame;
+   CGRect       frame2;
+   int          rval;
 
+   rval = 0;
    for( contentMode = 0; contentMode <= UIViewAutoresizingContentModeBits; contentMode++)
    {
       if( ! CGContentModeIsValid( contentMode))
@@ -24,10 +28,23 @@ int   main( void)
       [view addSubview:subview];
 
       [view layout];
-      mulle_printf( "%s:\n", CGContentModeUTF8String( contentMode));
-      UIViewASCIIRender( view, stdout);
+      frame = UIViewIntegralFrame( [subview frame]);
+
+      // a second layout must not move the subview, since the parent
+      // did not change size
+      [view layout];
+      frame2 = UIViewIntegralFrame( [subview frame]);
+      if( ! CGRectEqualToRect( frame, frame2))
+      {
+         mulle_fprintf( stderr, "contentMode %lu unstable: {%g,%g,%g,%g} -> {%g,%g,%g,%g}\n",
+                        (unsigned long) contentMode,
+                        frame.origin.x, frame.origin.y,
+                        frame.size.width, frame.size.height,
+                        frame2.origin.x, frame2.origin.y,
+                        frame2.size.width, frame2.size.height);
+         rval = 1;
+      }
    }
 
-   return( 0);
+   return( rval ? 1 : 0);
 }
-
