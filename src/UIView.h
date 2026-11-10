@@ -236,7 +236,7 @@ struct CGFrameInfo;
 
    // the _cacheLayer will not appear in -layers or -getLayers...
    //
-   id < NSObject>                          _cacheLayer;  // CGFramebuffer
+   id <UILayer>                            _cacheLayer;  // usually a CAImageLayer
 
    // used only by hover code in UIView+UITracking (MulleUIWindows)
    NSTimer                                 *_hoverTimer;   // used later

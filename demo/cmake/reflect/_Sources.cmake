@@ -25,6 +25,7 @@ src/main-sublayers.m
 src/main-subview-bounds.m
 src/main-subviews.m
 src/main-view-bounds.m
+src/main-view-caching.m
 src/main-view-hittest.m
 src/main-view-pathanimation.m
 src/main-view-shadow.m

@@ -46,6 +46,7 @@
 
 - (UIMouseMotionEvent *) handleMouseMotionEvent:(UIMouseMotionEvent *) event;
 - (UIEvent *) handleEvent:(UIEvent *) event;
+- (BOOL) performKeyEquivalent:(UIKeyboardEvent *) event;
 
 @end
 
@@ -190,6 +191,29 @@
 
    // end up in UIResponder
    return( [super handleEvent:event]);
+}
+
+
+//
+// A key equivalent is a shortcut (Ctrl+Z, Ctrl+S). The window offers the key
+// to the view hierarchy before dispatching it to the first responder, so a
+// shortcut runs no matter who has the focus. A view opts in by overriding
+// this and returning YES for the keys it wants. The default just passes the
+// key down to the subviews, topmost first, the way hit testing looks at them.
+//
+- (BOOL) performKeyEquivalent:(UIKeyboardEvent *) event
+{
+   UIView   *subview;
+
+   if( [self isHidden])
+      return( NO);
+
+   mulle_pointerarray_for_reverse( &_subviews, subview)
+   {
+      if( [subview performKeyEquivalent:event])
+         return( YES);
+   }
+   return( NO);
 }
 
 

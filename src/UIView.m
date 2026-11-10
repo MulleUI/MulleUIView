@@ -79,7 +79,6 @@
 
 //#define RENDER_DEBUG
 //#define RENDER_VERBOSE_DEBUG
-//#define HAVE_RENDER_CACHE
 
 static BOOL   defaultYESCallback( UIView *view)
 {
@@ -1092,12 +1091,10 @@ static int   UIViewCompareByOrigin( void **a, void **b, void *userinfo)
 // maybe wrong name ?
 - (void) setNeedsCaching  // wipes the _backinglayer and asks for a new one to be drawn
 {
-#ifdef HAVE_RENDER_CACHE
    // might have to do this atomically later on
    _needsCaching = YES;
    [_cacheLayer autorelease];
    _cacheLayer = nil;
-#endif
 }
 
 
@@ -1132,29 +1129,6 @@ static int   UIViewCompareByOrigin( void **a, void **b, void *userinfo)
 {
    return( nil);
 }
-
-
-// TODO: need to add shadowLayer to t
-#if 0
-- (CGFramebuffer *) cachedLayerWithFrameInfo:(struct CGFrameInfo *) info
-{
-   if( _needsCaching)
-   {
-#ifdef HAVE_RENDER_CACHE
-      CGFramebuffer   *layer;
-
-      assert( _cacheLayer == nil);
-      _needsCaching = NO;
-      layer = [self textureImageWithContext:[(UIWindow *) [self window] context]
-                                 frameInfo:info
-                                    options:0];
-      if( layer)
-         _cacheLayer = [[CABitmapLayer alloc] initWithImage:image];
-#endif
-   }
-   return( _cacheLayer);
-}
-#endif
 
 
 - (UIWindowDisplayBits) willLayoutWithAbsoluteTime:(mulle_absolutetime_t) time

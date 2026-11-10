@@ -205,7 +205,6 @@
 
    info = UILayoutInfoMakeWithView( self);
 
-#ifdef HAVE_RENDER_CACHE
    if( _cacheLayer)
    {
       if( CGRectEqualToRect( info.rect, [_cacheLayer frame]))
@@ -213,7 +212,6 @@
       [_cacheLayer release];
       _cacheLayer = nil;
    }
-#endif
 
    if( (*_willLayoutLayersCallback)( self))
    {
