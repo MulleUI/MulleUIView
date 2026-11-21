@@ -28,7 +28,7 @@ mulle-sde code search "layerClass"
 ## Local references
 
 - `README.md`
-- `asset/dox/TOC.md`
+- `asset/dox/api/toc/index.md`
 - `src/MulleUIView.h`
 - `src/UIView.h`
 - `src/UIAutoresizing.h`
