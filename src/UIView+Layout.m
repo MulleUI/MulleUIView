@@ -209,8 +209,11 @@
    {
       if( CGRectEqualToRect( info.rect, [_cacheLayer frame]))
          return;
-      [_cacheLayer release];
-      _cacheLayer = nil;
+      // The cached bitmap no longer matches the view's content size. Drop it,
+      // but re-arm (this sets _needsCaching = YES) so the render cache is
+      // rebuilt for the new size. Previously the cache was dropped and
+      // silently stayed uncached until someone called -setNeedsCaching again.
+      [self setNeedsCaching];
    }
 
    if( (*_willLayoutLayersCallback)( self))
@@ -386,7 +389,9 @@ void  UIViewLayoutWithLayoutInfo( UIView *self, struct UILayoutInfo *info)
    assert( ! [(id) [self window] isLayoutedView:self]);
 
    [self willChange];
+   [self mulleNotifyGeometryChange];   // old placement
    [self _setFrame:frame];
+   [self mulleNotifyGeometryChange];   // new placement
 }
 
 
@@ -403,6 +408,7 @@ void  UIViewLayoutWithLayoutInfo( UIView *self, struct UILayoutInfo *info)
    assert( ! [(id) [self window] isLayoutedView:self]);
 
    [self willChange];
+   [self mulleNotifyGeometryChange];   // old placement
 
    flag = ! CGRectEqualToRect( _frame, frame);
    if( flag)
@@ -412,6 +418,8 @@ void  UIViewLayoutWithLayoutInfo( UIView *self, struct UILayoutInfo *info)
       _needsTrackingAreaUpdate = flag;
    }
    _frame = frame;
+
+   [self mulleNotifyGeometryChange];   // new placement
 }
 
 

@@ -481,6 +481,12 @@ UIAutoresizingProperties;
 - (void) addSubview:(UIView *) view;
 - (void) removeFromSubviews:(UIView *) view;
 
+// Internal. Called by -setFrame:/-setBounds:/-setHidden: (before and after the
+// change) to tell the enclosing UIWindow, if it tracks dirty rectangles, that
+// the old and the new placement need to be recomposited. Does nothing when no
+// window is present or the window does not track dirty rectangles.
+- (void) mulleNotifyGeometryChange;
+
 // future subclass/category implementations
 @optional
 //
@@ -489,6 +495,11 @@ UIAutoresizingProperties;
 //
 + (Class) layerClass;
 - (void) setNeedsDisplay      MULLE_OBJC_THREADSAFE_METHOD;
+
+// The view (and its subviews) needs redrawing. The rect is in the view's own
+// bounds coordinate system. Implemented by MulleUIWindow; degrades to
+// -setNeedsDisplay when the window does not track dirty rectangles.
+- (void) setNeedsDisplayInRect:(CGRect) rect;
 
 @end
 

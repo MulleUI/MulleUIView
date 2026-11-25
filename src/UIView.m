@@ -58,6 +58,18 @@
 @end
 
 
+//
+// informal protocol: the enclosing window may opt into dirty rectangle
+// tracking (implemented by MulleUIWindow). Declared here so MulleUIView can
+// query it without depending on UIWindow.
+//
+@interface NSObject( DirtyRectTracking)
+
+- (BOOL) tracksDirtyRects;
+
+@end
+
+
 @implementation NSObject ( UIView)
 
 - (BOOL) __isUILayer
@@ -694,11 +706,51 @@ static inline CGRect   getBounds( UIView *self)
 
    UIViewLayoutLog( "bounds %s -> %s", CGRectUTF8String( _bounds), CGRectUTF8String( bounds));
 
+   [self mulleNotifyGeometryChange];
+
    _bounds.origin = bounds.origin;
    if( CGSizeEqualToSize( _frame.size, bounds.size))
       _bounds.size.width = INFINITY;
    else
       _bounds.size = bounds.size;
+
+   [self mulleNotifyGeometryChange];
+}
+
+
+//
+// Internal, see UIView.h. Only forwards to the window, if the window tracks
+// dirty rectangles (opt in). Cheap, when unsupported.
+//
+- (void) mulleNotifyGeometryChange
+{
+   id   window;
+
+   window = _window;
+   if( ! window)
+      return;
+   if( ! [window respondsToSelector:@selector( tracksDirtyRects)])
+      return;
+   if( ! [window tracksDirtyRects])
+      return;
+
+   // the rect is in our bounds space, the window will convert it
+   [self setNeedsDisplayInRect:[self bounds]];
+}
+
+
+//
+// Hiding/showing relocates the view's visible area (to nowhere or from
+// nowhere), so both the old and the new area need recompositing.
+//
+- (void) setHidden:(BOOL) flag
+{
+   if( flag == _hidden)
+      return;
+
+   [self mulleNotifyGeometryChange];
+   _hidden = flag;
+   [self mulleNotifyGeometryChange];
 }
 
 #if 0
@@ -868,6 +920,9 @@ static inline CGRect   getBounds( UIView *self)
    [view didMoveToSuperview:self];
 
    [self didAddSubview:view];
+
+   // the view (and its subtree) just appeared, so its area must be repainted
+   [view mulleNotifyGeometryChange];
 }
 
 
@@ -898,6 +953,9 @@ static inline CGRect   getBounds( UIView *self)
 
    [view autorelease];
    [self willRemoveSubview:view];
+
+   // while still attached: its area has to be repainted (now vacated)
+   [view mulleNotifyGeometryChange];
 
    assert( view->_superview);
    [view willMoveToSuperview:nil];
