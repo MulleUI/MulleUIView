@@ -271,10 +271,8 @@ CGRect   UIAutoresizingLegacyResize( CGRect originalFrame,
    if( ! (autoresizingMask & UIViewAutoresizingMixedMode))
    {
       if( legacyBits && contentModeBits)
-      {
-         fprintf( stderr, "Do not mix legacy autoresizing and contentMode autoresizing\n");
-         abort();
-      }
+         MulleObjCThrowInternalInconsistencyExceptionUTF8String(
+            "do not mix legacy autoresizing and contentMode autoresizing");
    }
 
 

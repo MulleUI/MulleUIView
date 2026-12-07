@@ -107,7 +107,8 @@
 - (void) setNameUTF8String:(char *) s
 {
    if( s)
-      abort();
+      MulleObjCThrowInvalidArgumentExceptionUTF8String(
+         "a UINullLayer cannot have a name");
 }
 
 

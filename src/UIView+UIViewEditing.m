@@ -158,10 +158,10 @@ void  mulle_pointerarray_move( struct mulle_pointerarray *array,
    curr      = _mulle_pointerarray_get_storage( array);
    sentinel  = &curr[ count];
 
-   if( &curr[ from] >= sentinel || &curr[ to] >= sentinel)
-      abort();
-   if( &curr[ from] < curr || &curr[ to] < curr)
-      abort();
+   if( &curr[ from] >= sentinel || &curr[ from] < curr)
+      MulleObjCThrowInvalidIndexException( from);
+   if( &curr[ to] >= sentinel || &curr[ to] < curr)
+      MulleObjCThrowInvalidIndexException( to);
 
    item = curr[ from];
 
@@ -251,8 +251,10 @@ void  mulle_pointerarray_move( struct mulle_pointerarray *array,
    unsigned int   count;
 
    count = mulle_pointerarray_get_count( &_subviews);
-   if( index1 >= count || index2 >= count)
-      abort();
+   if( index1 < 0 || index1 >= (NSInteger) count)
+      MulleObjCThrowInvalidIndexException( (NSUInteger) index1);
+   if( index2 < 0 || index2 >= (NSInteger) count)
+      MulleObjCThrowInvalidIndexException( (NSUInteger) index2);
 
    curr          = _mulle_pointerarray_get_storage( &_subviews);
    item          = curr[ index1];
@@ -268,7 +270,8 @@ void  mulle_pointerarray_move( struct mulle_pointerarray *array,
 
    index = UIViewGetIndexOfSubview( self, view);
    if( index == NSNotFound)
-      abort();
+      MulleObjCThrowInternalInconsistencyExceptionUTF8String(
+         "view is not a subview of the receiver");
 
    [view removeFromSuperview];
    if( other)
