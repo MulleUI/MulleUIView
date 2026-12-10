@@ -5,7 +5,7 @@
 
 **MulleUIView** is a foundational UI framework component that provides hierarchical view management, layout functionality, and event routing. It separates presentation (handled by `CALayer` or other `UILayer` protocol adopters) from structure and interaction. A `UIView` does not draw directly; instead, it positions and organizes layers, manages a parent-child hierarchy of subviews, and routes user input events from the application or window to the appropriate handler code. This library is part of the MulleUI framework and depends on **MulleUIApplication** for event and application abstractions.
 
-**Version:** `MULLE_UI_VIEW_VERSION` is `((0UL << 20) | (0 << 8) | 3)` defined in `MulleUIView.h`.
+**Version:** `MULLE_UI_VIEW_VERSION` is `((0UL << 20) | (1 << 8) | 0)` defined in `MulleUIView.h`.
 
 **Related Layout Views:** The UIView ecosystem includes specialized layout-only subclasses like **UIGridView**, **UIStackView**, and **UIScrollView** that provide advanced layout strategies without drawing.
 
@@ -69,6 +69,7 @@ The primary class representing a view in the hierarchy.
 **Optional Subclass Methods (declared `@optional` in main interface):**
 - `+ (Class) layerClass`: Override to return a custom `UILayer` class (default is `UINullLayer`).
 - `- (void) setNeedsDisplay`: Default is a no-op on `UIView`.
+- `- (void) setNeedsDisplayInRect:(CGRect) rect`: The view (and its subviews) needs redrawing. The rect is in the view's own bounds coordinate system. Implemented by `MulleUIWindow`; degrades to `-setNeedsDisplay` when the window does not track dirty rectangles.
 
 **Lifecycle Functions:**
 - `+ (instancetype) viewWithFrame:(CGRect)frame`: Factory method to create a view.
@@ -112,6 +113,9 @@ The primary class representing a view in the hierarchy.
 - `- (void) didMoveToSuperview:(UIView *)newSuperview`: Called after moving to new superview.
 - `- (void) willMoveToWindow:(id<UIWindow>)newWindow`: Called before moving to new window.
 - `- (void) didMoveToWindow:(id<UIWindow>)newWindow`: Called after moving to new window.
+
+**Geometry Change Notification:**
+- `- (void) mulleNotifyGeometryChange`: Internal. Called by `-setFrame:`/`-setBounds:`/`-setHidden:` before and after the change to tell the enclosing `UIWindow`, if it tracks dirty rectangles, that the old and the new placement need to be recomposited. Does nothing when no window is present or the window does not track dirty rectangles.
 
 **Debugging:**
 - `- (void) dump`: Prints view hierarchy to stdout.
