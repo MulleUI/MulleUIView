@@ -5,6 +5,9 @@
 
 
 
+
+
+
 * `UIAutoresizingLegacyResize` now raises an internal inconsistency exception when legacy and contentMode autoresizing are mixed, instead of calling `abort()`
 * `UINullLayer` raises an invalid argument exception when a name is set, instead of `abort()`
 * `UIView` subview reordering raises an invalid index exception for out-of-range indices and an internal inconsistency exception when the view is not a subview of the receiver, instead of `abort()`
