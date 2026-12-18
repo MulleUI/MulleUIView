@@ -106,5 +106,6 @@ int   main( void)
    // detach the tree so the view deallocation assertion is happy
    [parent setWindow:nil];
 
+   [window release];
    return( 0);
 }
